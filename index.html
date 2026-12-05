@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>眼见不一定为实 · AI换脸反诈防骗（老年版大字课堂）</title>
+<style>
+:root{
+  --paper:#FFFBF0;
+  --card:#FFFFFF;
+  --ink:#11151B;
+  --ink2:#39424F;
+  --line:#DFD7C4;
+  --red:#A8180F;
+  --red-soft:#FCEAE6;
+  --green:#0A6B3C;
+  --green-soft:#E7F3EB;
+  --navy:#123A6B;
+  --navy-soft:#E8EEF7;
+  --gold:#FFD84D;
+  --radius:16px;
+}
+html{font-size:34px;-webkit-text-size-adjust:100%;}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC",sans-serif;
+  line-height:1.85;
+  letter-spacing:.02em;
+  word-break:break-word;
+}
+img,video{max-width:100%;display:block;}
+a{color:var(--navy);}
+:focus-visible{outline:4px solid #1565C0;outline-offset:3px;border-radius:6px;}
+
+/* ========== 按钮 ========== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  font-family:inherit;font-size:.82rem;font-weight:800;line-height:1.2;
+  border-radius:999px;border:3px solid var(--ink);background:#fff;color:var(--ink);
+  padding:.55em 1em;min-height:2.6rem;cursor:pointer;
+  transition:transform .12s ease, background .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff;}
+.btn-green{background:var(--green);border-color:var(--green);color:#fff;}
+.btn-gold{background:var(--gold);border-color:var(--ink);color:var(--ink);}
+.btn-lg{font-size:1rem;padding:.7em 1.15em;min-height:3.4rem;}
+.btn-sm{font-size:.72rem;padding:.4em .8em;min-height:2.2rem;border-width:2px;}
+
+/* ========== 进度条 ========== */
+.progress{height:8px;background:#EDE4D0;position:sticky;top:0;z-index:59;}
+.progress i{display:block;height:100%;width:0;background:var(--red);transition:width .1s linear;}
+
+/* ========== 通用容器 ========== */
+.wrap{max-width:1120px;margin:0 auto;padding:0 1rem 4rem;}
+section{padding:2.2rem 0 .6rem;scroll-margin-top:1.5rem;}
+.card{
+  background:var(--card);border:3px solid var(--line);border-radius:var(--radius);
+  padding:1.15rem 1.25rem;margin:1rem 0;
+}
+.card.tight{padding:.9rem 1.1rem;}
+
+/* 标题 */
+h1,h2,h3,h4{margin:0;line-height:1.35;letter-spacing:.01em;}
+h2.sec{
+  font-size:1.55rem;font-weight:900;display:flex;align-items:center;gap:.6rem;
+  margin-bottom:.5rem;
+}
+h2.sec .num{
+  flex:0 0 auto;width:1.75em;height:1.75em;border-radius:50%;
+  background:var(--red);color:#fff;font-size:.85em;
+  display:flex;align-items:center;justify-content:center;font-weight:900;
+}
+.sec-sub{font-size:.92rem;color:var(--ink2);margin:.2rem 0 0;padding-left:2.4em;}
+.kicker{
+  display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.14em;
+  background:var(--ink);color:#fff;padding:.28em .8em;border-radius:999px;
+}
+
+/* ========== 首屏 ========== */
+.hero{padding:2rem 0 1rem;}
+.hero .tagline{
+  font-size:.85rem;font-weight:800;color:var(--red);letter-spacing:.16em;margin-bottom:.4rem;
+}
+.hero h1{
+  font-size:2.5rem;font-weight:900;letter-spacing:.01em;line-height:1.25;
+}
+.hero h1 mark{white-space:nowrap;background:var(--gold);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+.hero .lede{
+  font-size:1.05rem;color:var(--ink2);margin:.9rem 0 0;max-width:44em;font-weight:600;
+}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:.8rem;margin-top:1.2rem;}
+.fact{
+  border:3px solid var(--ink);border-radius:var(--radius);padding:.85rem 1rem;background:#fff;
+}
+.fact .k{font-size:1.7rem;font-weight:900;line-height:1.1;letter-spacing:-.01em;}
+.fact.red .k{color:var(--red);}
+.fact .t{font-size:.82rem;font-weight:700;margin-top:.2rem;color:var(--ink2);}
+
+/* 导航 */
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.3rem;}
+.chip{
+  border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);
+  font-size:.85rem;font-weight:800;padding:.45em .95em;text-decoration:none;min-height:2.6rem;
+  display:inline-flex;align-items:center;
+}
+.chip:hover{background:var(--ink);color:#fff;}
+
+/* ========== 视频 ========== */
+.video-shell{position:relative;border:4px solid var(--ink);border-radius:var(--radius);overflow:hidden;background:#000;}
+.video-shell video{width:100%;height:auto;max-height:70vh;background:#000;}
+.media-label{
+  display:inline-flex;align-items:center;gap:.4em;
+  font-size:.7rem;font-weight:900;letter-spacing:.08em;
+  background:var(--gold);color:var(--ink);border:2px solid var(--ink);
+  padding:.2em .7em;border-radius:999px;margin-bottom:.5rem;
+}
+.note{
+  background:var(--navy-soft);border-left:8px solid var(--navy);border-radius:0 12px 12px 0;
+  padding:.8rem 1rem;font-size:.86rem;margin-top:.9rem;
+}
+.note.red{background:var(--red-soft);border-left-color:var(--red);}
+.note.green{background:var(--green-soft);border-left-color:var(--green);}
+.note b{font-weight:900;}
+
+/* 图片放大按钮 */
+.zoomable{position:relative;display:block;cursor:zoom-in;border:3px solid var(--ink);border-radius:var(--radius);overflow:hidden;background:#fff;padding:0;width:100%;}
+.zoomable img{width:100%;}
+.zoom-hint{
+  display:block;background:#EFE7D5;color:var(--ink);
+  font-size:.76rem;font-weight:800;text-align:center;
+  padding:.5em .8em;border-top:3px solid var(--line);
+}
+
+/* ========== 破绽 Tabs ========== */
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.55rem;margin:1rem 0;}
+.tab{
+  border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);
+  font-family:inherit;font-size:.9rem;font-weight:900;padding:.7em .5em;cursor:pointer;
+  display:flex;align-items:center;gap:.45em;justify-content:center;min-height:3.4rem;
+  transition:background .15s, color .15s;
+}
+.tab .n{
+  width:1.5em;height:1.5em;border-radius:50%;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.85em;flex:0 0 auto;
+}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;}
+.tab[aria-selected="true"] .n{background:var(--gold);color:var(--ink);}
+.panel{display:none;border:4px solid var(--ink);border-radius:var(--radius);background:#fff;padding:1.1rem 1.2rem;}
+.panel.on{display:block;animation:fade .22s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel .pt{font-size:1.25rem;font-weight:900;margin-bottom:.4rem;}
+.panel .pbody{font-size:1rem;}
+.panel .hit{background:var(--gold);font-weight:900;padding:0 .2em;}
+
+/* ========== 四招 折叠 ========== */
+details.move{
+  border:3px solid var(--line);border-radius:var(--radius);background:#fff;margin:.7rem 0;
+  overflow:hidden;
+}
+details.move[open]{border-color:var(--ink);}
+details.move summary{
+  list-style:none;cursor:pointer;padding:1rem 1.15rem;
+  display:flex;align-items:center;gap:.8rem;font-size:1.15rem;font-weight:900;
+}
+details.move summary::-webkit-details-marker{display:none;}
+details.move summary .badge{
+  flex:0 0 auto;width:2.1em;height:2.1em;border-radius:50%;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.95em;
+}
+details.move summary .arw{margin-left:auto;font-size:.9rem;color:var(--ink2);transition:transform .2s;}
+details.move[open] summary .arw{transform:rotate(180deg);}
+details.move .body{padding:0 1.15rem 1.1rem;font-size:.95rem;}
+details.move .body p{margin:.5rem 0;}
+
+/* ========== 情景模拟 ========== */
+.sim{
+  border:4px solid var(--ink);border-radius:var(--radius);background:#fff;padding:1.2rem;
+}
+.sim-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.76rem;font-weight:900;color:var(--ink2);}
+.sim-dots{display:flex;gap:.3rem;}
+.sim-dots i{width:.75rem;height:.75rem;border-radius:50%;background:#E3DBC8;display:block;}
+.sim-dots i.on{background:var(--red);}
+.sim-q{font-size:1.2rem;font-weight:900;margin:.8rem 0 .9rem;line-height:1.55;}
+.sim-opts{display:grid;gap:.6rem;}
+.sim-opt{
+  text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);
+  font-family:inherit;font-size:.98rem;font-weight:700;padding:.85em 1em;cursor:pointer;line-height:1.6;
+  display:flex;gap:.7rem;align-items:flex-start;
+}
+.sim-opt:hover:not(:disabled){background:#FBF3DF;}
+.sim-opt .lt{
+  flex:0 0 auto;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9em;
+}
+.sim-opt.pick-good{border-color:var(--green);background:var(--green-soft);}
+.sim-opt.pick-good .lt{background:var(--green);}
+.sim-opt.pick-bad{border-color:var(--red);background:var(--red-soft);}
+.sim-opt.pick-bad .lt{background:var(--red);}
+.sim-fb{margin-top:.9rem;border-radius:14px;padding:.9rem 1rem;font-size:.95rem;display:none;}
+.sim-fb.on{display:block;animation:fade .2s;}
+.sim-fb.good{background:var(--green-soft);border:3px solid var(--green);}
+.sim-fb.bad{background:var(--red-soft);border:3px solid var(--red);}
+.sim-fb .ft{font-weight:900;font-size:1.05rem;margin-bottom:.25rem;display:flex;align-items:center;gap:.45em;}
+.sim-fb.good .ft{color:var(--green);}
+.sim-fb.bad .ft{color:var(--red);}
+
+/* ========== 案例卡 ========== */
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:.9rem;margin-top:.6rem;}
+.case{
+  background:#fff;border:3px solid var(--line);border-top:10px solid var(--red);
+  border-radius:var(--radius);padding:1rem 1.1rem;
+}
+.case .idx{font-size:.76rem;font-weight:900;letter-spacing:.12em;color:var(--red);}
+.case h3{font-size:1.02rem;font-weight:900;margin:.15rem 0 .45rem;line-height:1.5;}
+.case p{font-size:.92rem;margin:.35rem 0;color:var(--ink2);}
+.case .warn{
+  margin-top:.55rem;font-size:.88rem;font-weight:700;color:var(--red);
+  background:var(--red-soft);border-radius:10px;padding:.45em .7em;
+}
+
+/* ========== 防线列表 ========== */
+.guard{display:grid;gap:.7rem;margin-top:.6rem;}
+.guard-item{
+  display:flex;gap:.85rem;align-items:flex-start;background:#fff;border:3px solid var(--line);
+  border-radius:var(--radius);padding:.9rem 1rem;
+}
+.guard-item .g-n{
+  flex:0 0 auto;width:2.1em;height:2.1em;border-radius:50%;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9em;
+}
+.guard-item h4{font-size:1.02rem;font-weight:900;}
+.guard-item p{font-size:.88rem;margin:.15rem 0 0;color:var(--ink2);}
+
+/* ========== 清单 ========== */
+.checklist{display:grid;gap:.5rem;margin-top:.6rem;}
+.check{
+  display:flex;align-items:flex-start;gap:.8rem;background:#fff;border:3px solid var(--line);
+  border-radius:14px;padding:.8rem 1rem;cursor:pointer;font-size:.95rem;font-weight:700;
+  transition:background .15s,border-color .15s;
+}
+.check input{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;font-size:inherit;
+  width:1.45rem;height:1.45rem;border:3px solid var(--ink);border-radius:.18rem;margin:.2rem 0 0;
+  cursor:pointer;position:relative;background:#fff;
+}
+.check input:checked{background:var(--green);border-color:var(--green);}
+.check input:checked::after{
+  content:"";position:absolute;left:50%;top:46%;width:.35em;height:.75em;
+  border:solid #fff;border-width:0 .22em .22em 0;transform:translate(-50%,-55%) rotate(45deg);
+}
+.check:has(input:checked){background:var(--green-soft);border-color:var(--green);}
+.check:has(input:checked) span{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink2);}
+.checkbar{
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.8rem;
+  font-size:.85rem;font-weight:900;
+}
+.bar{flex:1 1 160px;height:.8rem;background:#EDE4D0;border-radius:999px;overflow:hidden;min-width:120px;}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .25s;}
+
+/* ========== 测试 ========== */
+.quiz{display:grid;gap:1rem;margin-top:.5rem;}
+.q{background:#fff;border:3px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;}
+.q .qh{display:flex;gap:.7rem;align-items:flex-start;font-size:1rem;font-weight:900;line-height:1.6;}
+.q .qh .qn{
+  flex:0 0 auto;width:1.9em;height:1.9em;border-radius:50%;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.85em;
+}
+.q .opts{display:grid;gap:.5rem;margin-top:.75rem;}
+.opt{
+  text-align:left;border:3px solid var(--ink);background:#fff;color:var(--ink);
+  font-family:inherit;font-size:.92rem;font-weight:700;padding:.75em .9em;border-radius:12px;
+  cursor:pointer;display:block;line-height:1.6;
+}
+.opt .row{display:flex;gap:.65rem;align-items:flex-start;}
+.opt:hover:not(:disabled){background:#FBF3DF;}
+.opt:disabled{cursor:default;}
+.opt .lt{
+  flex:0 0 auto;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85em;
+}
+.opt.right{background:var(--green-soft);border-color:var(--green);}
+.opt.right .lt{background:var(--green);}
+.opt.wrong{background:var(--red-soft);border-color:var(--red);}
+.opt.wrong .lt{background:var(--red);}
+.opt .mark{display:block;text-align:right;font-weight:900;font-size:.85em;margin-top:.3em;}
+.opt .mark:empty{display:none;}
+.why{display:none;margin-top:.7rem;font-size:.87rem;background:#F7F2E4;border-left:7px solid var(--ink);border-radius:0 10px 10px 0;padding:.6em .8em;}
+.why.on{display:block;}
+.score{
+  display:none;border:4px solid var(--ink);border-radius:var(--radius);background:var(--gold);
+  padding:1.1rem 1.2rem;margin-top:1rem;
+}
+.score.on{display:block;animation:fade .25s;}
+.score .big{font-size:1.6rem;font-weight:900;}
+
+/* ========== 口诀 ========== */
+.motto{
+  border:6px solid var(--ink);border-radius:var(--radius);background:var(--gold);
+  padding:1.4rem 1.2rem;text-align:center;
+}
+.motto .line{font-size:1.35rem;font-weight:900;line-height:1.75;letter-spacing:.04em;}
+.motto .line + .line{margin-top:.3rem;}
+
+.call{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:.9rem;margin-top:1rem;
+}
+.call-card{background:#fff;border:3px solid var(--ink);border-radius:var(--radius);padding:1rem 1.1rem;}
+.call-card .num{font-size:1.9rem;font-weight:900;color:var(--red);letter-spacing:.02em;}
+.call-card .lbl{font-size:.82rem;font-weight:700;color:var(--ink2);}
+
+/* 图片放大层 */
+.lightbox{
+  position:fixed;inset:0;z-index:200;background:rgba(8,10,14,.96);
+  display:none;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out;
+}
+.lightbox.on{display:flex;}
+.lightbox img{max-width:100%;max-height:92vh;object-fit:contain;border-radius:8px;}
+.lightbox .closehint{
+  position:absolute;top:1rem;right:1rem;color:#fff;font-size:.8rem;font-weight:800;
+  border:2px solid #fff;border-radius:999px;padding:.3em .9em;
+}
+
+/* 回到顶部 */
+.up{
+  position:fixed;right:1rem;bottom:1rem;z-index:80;display:none;
+  width:3.4rem;height:3.4rem;border-radius:50%;border:4px solid var(--ink);
+  background:#fff;color:var(--ink);font-size:1rem;font-weight:900;cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,0,0,.18);
+}
+.up.on{display:block;}
+
+/* 小屏 */
+@media (max-width:640px){
+  .wrap{padding:0 .8rem 3rem;}
+  .hero h1{font-size:1.55rem;line-height:1.5;}
+  .hero .lede{font-size:.95rem;}
+  .chip{font-size:.76rem;min-height:2.2rem;padding:.35em .8em;}
+  .up{width:3rem;height:3rem;font-size:.9rem;border-width:3px;}
+  .motto{padding:1.1rem .8rem;}
+  .motto .line{font-size:.95rem;line-height:1.7;}
+  /* 手机上给选项更多文字空间 */
+  .sim-opt{padding:.7em .8em;gap:.55rem;font-size:.95rem;}
+  .sim-opt .lt{width:1.6em;height:1.6em;}
+  .opt{padding:.7em .8em;font-size:.95rem;}
+  .opt .row{gap:.55rem;}
+  .opt .lt{width:1.55em;height:1.55em;}
+  .q{padding:.85rem .9rem;}
+  .q .qh{font-size:.96rem;gap:.55rem;}
+  .q .qh .qn{width:1.7em;height:1.7em;}
+  .case{padding:.9rem 1rem;}
+  /* 手机上标题与折叠项更紧凑，避免一两个字就换行 */
+  h2.sec{font-size:1.28rem;gap:.5rem;align-items:flex-start;}
+  h2.sec .num{width:1.55em;height:1.55em;font-size:.85em;margin-top:.12em;}
+  .sec-sub{padding-left:0;font-size:.88rem;}
+  .tabs{grid-template-columns:1fr;}
+  .tab{justify-content:flex-start;padding:.6em .9em;font-size:.95rem;}
+  details.move summary{font-size:1.02rem;padding:.85rem .9rem;gap:.6rem;}
+  details.move .body{padding:0 .9rem 1rem;font-size:.92rem;}
+  .guard-item,.sim,.card{padding-left:.9rem;padding-right:.9rem;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;}
+}
+
+@media print{
+  html{font-size:18px;}
+  .progress,.chips,.up,.btn,.tab,.zoom-hint,.sim-opts,.lightbox{display:none!important;}
+  body{background:#fff;line-height:1.65;font-size:1rem;}
+  .hero h1{font-size:2rem;}
+  section{padding:1rem 0 .2rem;}
+  .panel{display:block!important;}
+  .card,.q,.case,.sim,details.move{break-inside:avoid;page-break-inside:avoid;}
+  .why,.score{display:block!important;}
+  .motto{background:#fff;border-width:3px;}
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="bar"></i></div>
+
+<div class="wrap">
+
+  <!-- ================= 首屏 ================= -->
+  <header class="hero" id="top">
+    <div class="tagline">给爸爸妈妈的一堂防骗课</div>
+    <h1>视频里的<mark>“孙子”</mark>，<br>可能是一张<mark>数字面具</mark>。</h1>
+    <p class="lede">现在的骗子，能用AI把脸换成您亲人的脸、把声音变成您孩子的声音。<br>但骗局再像，也有破绽；钱转出去，就回不来了。</p>
+
+    <div class="facts">
+      <div class="fact red">
+        <div class="k">50万元</div>
+        <div class="t">王女士听到“儿子”的声音，没核实就转了账</div>
+      </div>
+      <div class="fact red">
+        <div class="k">5万余元</div>
+        <div class="t">一张静态照片，被AI做成视频，绕过人脸核验盗刷</div>
+      </div>
+      <div class="fact">
+        <div class="k">96110</div>
+        <div class="t">反诈专线，请现在就存进手机</div>
+      </div>
+    </div>
+
+    <nav class="chips" aria-label="页面导航">
+      <a class="chip" href="#s1">① 看视频找破绽</a>
+      <a class="chip" href="#s2">② 四招识破</a>
+      <a class="chip" href="#s3">③ 情景演练</a>
+      <a class="chip" href="#s4">④ 真实案例</a>
+      <a class="chip" href="#s5">⑤ 日常防线</a>
+      <a class="chip" href="#s6">⑥ 自测 6 题</a>
+      <a class="chip" href="#s7">⑦ 一句口诀</a>
+    </nav>
+  </header>
+
+  <!-- ================= 一、看视频 ================= -->
+  <section id="s1">
+    <h2 class="sec"><span class="num">1</span>先看一段视频：哪里不对劲？</h2>
+    <p class="sec-sub">这是一段演示视频，专门用来给大家练眼力，看看您能不能发现不对劲。</p>
+
+    <div class="card">
+      <div class="media-label">AI合成 · 教学演示</div>
+      <div class="video-shell">
+        <video id="demoVideo" controls playsinline preload="metadata"
+               poster="微信图片_20261127092600_79_821.png"
+               src="395089e85bd166cf24246e9ddceb637d.mp4">
+          您的浏览器不支持视频播放。
+        </video>
+      </div>
+
+      <p style="font-size:1rem;font-weight:800;margin:.9rem 0 .3rem;">看完请想一想：</p>
+      <p style="font-size:.95rem;margin:0;">如果屏幕里的人张口就说“我出事了，急着用钱”，<b>您会转吗？</b></p>
+
+      <div class="note red">
+        <b>提醒：</b>视频、照片、声音都可以被合成。判断真假，<b>不能只靠“看着像”“听着像”</b>。
+      </div>
+    </div>
+
+    <h3 style="font-size:1.25rem;font-weight:900;margin:1.4rem 0 .3rem;">换脸视频常见的 4 处破绽</h3>
+    <p style="font-size:.88rem;color:var(--ink2);margin:0 0 .2rem;">点击下面的大按钮，看每一处该怎么看。图片也可以点开放大。</p>
+
+    <button class="zoomable" id="zoomBtn" aria-label="点击放大查看换脸识别图">
+      <img src="微信图片_20261127092602_80_821.png" alt="AI换脸诈骗识别科普信息图：左侧为真实视频，右侧为AI换脸伪造，标出皮肤过度平滑、眨眼不自然、口型与声音不同步、边缘模糊等破绽">
+      <span class="zoom-hint">图片太小看不清？点这里放大</span>
+    </button>
+
+    <div class="tabs" role="tablist" aria-label="换脸破绽">
+      <button class="tab" role="tab" aria-selected="true" data-p="0"><span class="n">1</span>皮肤太光滑</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="1"><span class="n">2</span>眨眼不正常</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="2"><span class="n">3</span>口型对不上</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="3"><span class="n">4</span>边缘发虚</button>
+    </div>
+
+    <div class="panel on" id="p0" role="tabpanel">
+      <div class="pt">皮肤过度平滑，没有纹理</div>
+      <div class="pbody">真人的脸，有毛孔、有细纹、有深浅。换脸的脸，像<b>蜡像</b>一样光滑发亮，缺少真实的皮肤质感；光打得也不自然。</div>
+    </div>
+    <div class="panel" id="p1" role="tabpanel">
+      <div class="pt">眨眼太少、太僵硬</div>
+      <div class="pbody">正常人说话时，平均几秒眨一次眼，动作自然。换脸视频常常<b>长时间不眨眼</b>，或者眨眼像“咔”一下，眼周的肌肉不动。</div>
+    </div>
+    <div class="panel" id="p2" role="tabpanel">
+      <div class="pt">口型和声音不同步</div>
+      <div class="pbody">盯着嘴看：声音出来了，嘴还没动；或者嘴型跟发音<b>对不上</b>，尤其说“波、泼、摸”这类音时最明显。</div>
+    </div>
+    <div class="panel" id="p3" role="tabpanel">
+      <div class="pt">脸边缘模糊、光影突变</div>
+      <div class="pbody">看<b>发际线、脸颊、耳朵、下巴</b>的交界处：换脸像贴了一层膜，边缘发虚、发灰；脸和脖子的亮度、颜色也不一致。</div>
+    </div>
+
+    <div class="note">
+      <b>但要注意：</b>技术越来越逼真，光靠眼睛看已经不够用了。下一节的“四招”，才是真正管用的办法。
+    </div>
+  </section>
+
+  <!-- ================= 二、四招 ================= -->
+  <section id="s2">
+    <h2 class="sec"><span class="num">2</span>四招识破：看、动、问、拨</h2>
+    <p class="sec-sub">点开每一条看细节，这四招在电话、视频里都用得上。</p>
+
+    <details class="move" open>
+      <summary><span class="badge">动</span>让他动一动<span class="arw">▾</span></summary>
+      <div class="body">
+        <p>请对方<b>用手在脸前挥过、遮脸再移开、按一下鼻子、转头、摸摸脸</b>。</p>
+        <p>真人的鼻子按下去会变形；AI换脸在遮挡、快速动作时，容易出现<b>抖动、模糊、五官扭曲</b>，甚至“面具脱落”。</p>
+        <p class="hit" style="background:var(--red-soft);padding:.5em .7em;border-radius:8px;">一句话：真的不怕动，假的动不得。</p>
+      </div>
+    </details>
+
+    <details class="move">
+      <summary><span class="badge">看</span>看四处细节<span class="arw">▾</span></summary>
+      <div class="body">
+        <p>① <b>眨眼</b>：是不是过少、僵硬。<br>
+           ② <b>口型</b>：和声音是否同步。<br>
+           ③ <b>交界</b>：发际线、脸颊、耳朵边缘是否模糊，有没有“贴膜感”，光影和背景是否一致。<br>
+           ④ <b>皮肤</b>：是否过度平滑、缺纹理，瞳孔反光是否自然。</p>
+      </div>
+    </details>
+
+    <details class="move">
+      <summary><span class="badge">问</span>问一个“私密题”<span class="arw">▾</span></summary>
+      <div class="body">
+        <p>问只有你们两个人知道的事：“上次一起吃饭点的什么？”“咱家猫叫什么？”“你小时候住哪条街？”</p>
+        <p>AI能仿脸、能仿声，但<b>读不到你们的共同记忆</b>。答非所问、支支吾吾，或者借口“信号不好”挂断，就是<b style="color:var(--red)">红灯</b>。</p>
+      </div>
+    </details>
+
+    <details class="move">
+      <summary><span class="badge">拨</span>挂断，用原号码回拨<span class="arw">▾</span></summary>
+      <div class="body">
+        <p>挂断后，用<b>自己通讯录里存的号码</b>打回去；或者打给家里另一位熟人，交叉核实。</p>
+        <p>骗子能伪造“打进来的电话”，但<b>拦不住您主动拨出去的电话</b>——这是最有效的一招。</p>
+        <p class="hit" style="background:var(--green-soft);padding:.5em .7em;border-radius:8px;">记住：不是我打给他，是我打回去。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= 三、情景演练 ================= -->
+  <section id="s3">
+    <h2 class="sec"><span class="num">3</span>情景演练：电话响了，是“孙子”</h2>
+    <p class="sec-sub">三个小关口，选一选您会怎么做。选错了不要紧，会有提示告诉您为什么。</p>
+
+    <div class="sim" id="sim">
+      <div class="sim-top">
+        <span id="simStep">第 1 关 / 共 3 关</span>
+        <span class="sim-dots" id="simDots"><i class="on"></i><i></i><i></i></span>
+      </div>
+      <div class="sim-q" id="simQ"></div>
+      <div class="sim-opts" id="simOpts"></div>
+      <div class="sim-fb" id="simFb">
+        <div class="ft" id="simFbT"></div>
+        <div id="simFbB"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 四、案例 ================= -->
+  <section id="s4">
+    <h2 class="sec"><span class="num">4</span>真实发生的 8 个案例</h2>
+    <p class="sec-sub">下面这些都是公开报道过的真事，不是编的故事。看看骗子的手法有多像。</p>
+
+    <div class="cases">
+      <article class="case">
+        <div class="idx">案例 01</div>
+        <h3>“变脸”诈骗：熟人开口要钱</h3>
+        <p>2024年央视3·15晚会的“信息安全实验”现场演示：只要几张照片，就能把一个人的脸换到另一个人身上，冒充“被绑架”“熟人代买机票”“老板要求转账”。</p>
+        <div class="warn">熟人脸+熟人声，也可能是假的。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 02</div>
+        <h3>王女士 50 万元案</h3>
+        <p>公安部网安局通报：王女士接到“儿子”的电话，声音与儿子一模一样，说急需用钱。她没有核实就转账 <b>50 万元</b>，事后才发现是AI拟声。</p>
+        <div class="warn">声音再像，也要挂断回拨核实。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 03</div>
+        <h3>AI拟声冒充孙子，指挥“上门取款”</h3>
+        <p>最高人民法院 2026-02-26 通报的电信网络诈骗案例中，骗子用AI拟声模拟亲属声音，在电话里指挥“上线”上门取走现金。</p>
+        <div class="warn">连“上门来拿钱的人”都可能是同伙。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 04</div>
+        <h3>“孙子”视频电话要 5 万元</h3>
+        <p>郑州李奶奶接到“孙子”的视频电话，说出事要用 5 万元。银行工作人员发现异常，拨通真孙子的电话，才把汇款拦了下来。辽宁也有类似案件。</p>
+        <div class="warn">银行多问一句，往往就救了一个家。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 05</div>
+        <h3>AI“军官”网恋 / “女婿出车祸”</h3>
+        <p>北京大兴多名老人被AI合成的“女婿”“儿子”声音骗走 10 万元、5 万元；还有人被网上冒充“军官”的AI形象谈感情、随后骗钱。</p>
+        <div class="warn">屏幕那头的“对象”，可能根本不存在。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 06</div>
+        <h3>孙某网恋诈骗案（山东宁阳）</h3>
+        <p>2025年11月26日宣判：孙某用AI打造“白富美”人设，网恋诈骗，6 年骗得 13 万余元，被判处有期徒刑 3 年。</p>
+        <div class="warn">好看的照片、温柔的话，都可能是批量生成的。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 07</div>
+        <h3>“过人脸核验”盗刷</h3>
+        <p>长沙一名大学生用AI把静态照片做成会动的视频，绕过人脸核验，3 个月盗刷银行卡 5 万余元；福州也有两人因帮人“过脸”，导致他人支付账户被盗。</p>
+        <div class="warn">别随便帮陌生人“刷脸”，也别乱发正脸照。</div>
+      </article>
+
+      <article class="case">
+        <div class="idx">案例 08</div>
+        <h3>“专家”“名人”被发言</h3>
+        <p>某知名演员发现自己的脸被AI合成，出现在虚假代言视频里；还有“××建国”等AI数字人形象，被用来围猎老年人，推销假药、假理财。</p>
+        <div class="warn">名人推荐≠可信，先查官方渠道。</div>
+      </article>
+    </div>
+
+    <div class="note">
+      <b>看清一个规律：</b>骗子最后一定要落到“钱”上——转账、取现、扫码、给验证码、共享屏幕。<br>
+      <b>只要守住“钱”这道关，前面演得再真也没用。</b>
+    </div>
+  </section>
+
+  <!-- ================= 五、日常防线 ================= -->
+  <section id="s5">
+    <h2 class="sec"><span class="num">5</span>五条日常防线，条条能保钱</h2>
+    <p class="sec-sub">不用记太多，把这五条做到，就挡住了绝大多数骗局。</p>
+
+    <div class="guard">
+      <div class="guard-item">
+        <span class="g-n">1</span>
+        <div>
+          <h4>给钱装个“减速带”</h4>
+          <p>凡涉及<b>转账、借钱、验证码、屏幕共享</b>，先停 3 分钟。对方越催“快”、越说“别告诉别人”，您越要慢——真遇上急事，不会只靠一段视频定夺。</p>
+        </div>
+      </div>
+      <div class="guard-item">
+        <span class="g-n">2</span>
+        <div>
+          <h4>全家约定一个“暗号”</h4>
+          <p>约一个只有自家人知道的验证问题或暗语。转账前先对暗号，对不上就不转。</p>
+        </div>
+      </div>
+      <div class="guard-item">
+        <span class="g-n">3</span>
+        <div>
+          <h4>生物信息要“上锁”</h4>
+          <p>不在网上随意发布自己和家人的<b>清晰正脸照、语音、视频</b>（晒娃、全家福、语音条都可能被采集克隆）；非必要不刷脸；App 权限最小化；不点陌生链接、不装来路不明的 App。</p>
+        </div>
+      </div>
+      <div class="guard-item">
+        <span class="g-n">4</span>
+        <div>
+          <h4>账户上“双保险”</h4>
+          <p>大额转账走<b>银行柜台或人工核验</b>；支付、网银开启“生物识别＋密码／短信验证码”双重认证，不要只靠刷脸。</p>
+        </div>
+      </div>
+      <div class="guard-item">
+        <span class="g-n">5</span>
+        <div>
+          <h4>被骗了，立刻止损</h4>
+          <p>截图保存通话、聊天、转账记录，拨打 <b>96110</b> 或 <b>110</b> 报警；安装“国家反诈中心”App 并开启来电预警。越早报，越有可能拦下钱。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.2rem;">
+      <h4 style="font-size:1.1rem;font-weight:900;">今天就做一件事：和家人定个暗号</h4>
+      <p style="font-size:.9rem;margin:.4rem 0 .2rem;">下面几组问题，挑一个只有你们家人知道的，抄在纸上贴到电话旁边。</p>
+      <div id="codeBox" style="display:grid;gap:.5rem;margin:.7rem 0;"></div>
+      <button class="btn" id="codeBtn">换一组问题</button>
+    </div>
+  </section>
+
+  <!-- ================= 六、自测 ================= -->
+  <section id="s6">
+    <h2 class="sec"><span class="num">6</span>自测 6 题：您学会了吗？</h2>
+    <p class="sec-sub">每题点一下选项就有答案和解释。做完可以看到自己的分数。</p>
+
+    <div class="quiz" id="quiz"></div>
+
+    <div class="score" id="scoreBox">
+      <div class="big" id="scoreText"></div>
+      <p id="scoreTip" style="font-size:.95rem;margin:.5rem 0 0;"></p>
+      <button class="btn btn-primary" id="quizReset" style="margin-top:.8rem;">再做一遍</button>
+    </div>
+  </section>
+
+  <!-- ================= 七、口诀 ================= -->
+  <section id="s7">
+    <h2 class="sec"><span class="num">7</span>最后，记住这几句</h2>
+    <p class="sec-sub">念三遍，比什么都管用。</p>
+
+    <div class="motto">
+      <div class="line">要钱先挂断，回拨问暗号；</div>
+      <div class="line">挥手摸鼻子，慢转别急躁；</div>
+      <div class="line">人脸声音少上网，96110 记心上。</div>
+    </div>
+
+    <div class="call">
+      <div class="call-card">
+        <div class="lbl">反诈专线（建议现在就存手机）</div>
+        <div class="num">96110</div>
+        <a class="btn btn-red btn-lg" href="tel:96110" style="margin-top:.5rem;text-decoration:none;">一键拨打 96110</a>
+      </div>
+      <div class="call-card">
+        <div class="lbl">报警电话</div>
+        <div class="num">110</div>
+        <a class="btn btn-primary btn-lg" href="tel:110" style="margin-top:.5rem;text-decoration:none;">一键拨打 110</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.2rem;border-color:var(--ink);">
+      <h4 style="font-size:1.15rem;font-weight:900;">给爸妈的三句话</h4>
+      <p style="font-size:1rem;margin:.6rem 0 0;">一、“视频里看见的‘孙子’，也可能是一张数字面具。”</p>
+      <p style="font-size:1rem;margin:.35rem 0 0;">二、“听到要钱，先挂电话，自己拨给孩子，别让对方一直挂着不挂断。”</p>
+      <p style="font-size:1rem;margin:.35rem 0 0;">三、“拿不准，就找家人、找社区、找民警商量，慢一点不吃亏。”</p>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <h4 style="font-size:1.1rem;font-weight:900;">出门前，勾一勾这张自查清单</h4>
+      <p style="font-size:.86rem;color:var(--ink2);margin:.3rem 0 .2rem;">勾选状态会自动保存在这台设备上，下次打开还在。</p>
+      <div class="checklist" id="checklist"></div>
+      <div class="checkbar">
+        <span>已完成 <b id="ckNum">0</b> / 8</span>
+        <div class="bar"><i id="ckBar"></i></div>
+        <button class="btn btn-sm" id="ckReset">全部清除</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem;">
+      <button class="btn btn-lg btn-gold" id="printBtn2">打印／另存为 PDF</button>
+      <a class="btn btn-lg" href="#top" style="text-decoration:none;">回到开头再看一遍</a>
+    </div>
+  </section>
+
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="放大的科普图片" aria-modal="true">
+  <span class="closehint">点击任意处关闭</span>
+  <img id="lightImg" alt="AI换脸诈骗识别科普信息图（放大）">
+</div>
+<button class="up" id="upBtn" aria-label="回到页面顶部">↑</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 滚动进度 ---------- */
+  var bar = document.getElementById('bar');
+  var upBtn = document.getElementById('upBtn');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? (window.scrollY / h) * 100 : 0;
+    bar.style.width = p + '%';
+    if (window.scrollY > 600) upBtn.classList.add('on'); else upBtn.classList.remove('on');
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  upBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  /* ---------- 打印 ---------- */
+  function doPrint(){ window.print(); }
+  document.getElementById('printBtn2').addEventListener('click', doPrint);
+
+  /* ---------- 破绽 tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = [0,1,2,3].map(function(i){ return document.getElementById('p'+i); });
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      var i = parseInt(t.getAttribute('data-p'),10);
+      tabs.forEach(function(x){ x.setAttribute('aria-selected','false'); });
+      panels.forEach(function(p){ p.classList.remove('on'); });
+      t.setAttribute('aria-selected','true');
+      panels[i].classList.add('on');
+    });
+  });
+
+  /* ---------- 图片放大 ---------- */
+  var lightbox = document.getElementById('lightbox');
+  var lightImg = document.getElementById('lightImg');
+  function openLight(src, alt){
+    lightImg.src = src;
+    if (alt) lightImg.alt = alt;
+    lightbox.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLight(){
+    lightbox.classList.remove('on');
+    lightImg.src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('zoomBtn').addEventListener('click', function(){
+    openLight('微信图片_20261127092602_80_821.png', this.querySelector('img').alt);
+  });
+  lightbox.addEventListener('click', closeLight);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && lightbox.classList.contains('on')) closeLight();
+  });
+
+  /* ---------- 情景模拟 ---------- */
+  var rounds = [
+    {
+      q:'手机响了，屏幕上正是“孙子”的视频。他哭着说：“奶奶我撞了人，要赔 8 万，千万别告诉我爸妈！”您会怎么做？',
+      opts:[
+        { t:'孩子都哭了，先转 2 万过去应急', ok:false,
+          fb:'骗子最怕您冷静。他一直在催、在哭，就是为了让您来不及想。钱一旦转出去，基本追不回来。' },
+        { t:'说“信号不好”，先挂断，用自己存的号码打给孙子', ok:true,
+          fb:'非常对。挂断、回拨，是成本最低、最有效的一招。骗子能伪造打进来的电话，拦不住您主动拨出去的电话。' }
+      ]
+    },
+    {
+      q:'挂了电话，你打孙子手机一直占线；这时“孙子”的视频又打过来了，催得更急。这时怎么办？',
+      opts:[
+        { t:'打不通真的，说明他真出事了，赶紧转钱', ok:false,
+          fb:'“打不通”恰恰可能是骗子故意制造的假象。越是急，越要找第二个人核实。' },
+        { t:'马上打给儿媳妇、另一个孩子，或社区民警交叉核实', ok:true,
+          fb:'对。找第二位家人核实，是“多渠道核实”。骗子只能冒充一个人，冒充不了一家人。' }
+      ]
+    },
+    {
+      q:'对方说：“别跟任何人讲，转账要选实时到账，银行问就说是给朋友。”您怎么办？',
+      opts:[
+        { t:'照他说的做，免得耽误事', ok:false,
+          fb:'“别告诉别人”“别说被骗”——这是骗子最典型的话术。凡是让您瞒着家人的，几乎都是骗局。' },
+        { t:'偏要去银行柜台，当着工作人员的面讲清楚', ok:true,
+          fb:'非常好。柜台、大堂经理、民警都能帮您把关，案例里郑州李奶奶的钱，就是银行工作人员拦下来的。' }
+      ]
+    }
+  ];
+
+  var simIdx = 0, simScore = 0, simLocked = false;
+  var simQ = document.getElementById('simQ');
+  var simOpts = document.getElementById('simOpts');
+  var simFb = document.getElementById('simFb');
+  var simFbT = document.getElementById('simFbT');
+  var simFbB = document.getElementById('simFbB');
+  var simStep = document.getElementById('simStep');
+  var simDots = document.getElementById('simDots');
+
+  function renderSim(){
+    var r = rounds[simIdx];
+    simLocked = false;
+    simStep.textContent = '第 ' + (simIdx+1) + ' 关 / 共 ' + rounds.length + ' 关';
+    simDots.innerHTML = rounds.map(function(_,i){
+      return '<i class="' + (i <= simIdx ? 'on' : '') + '"></i>';
+    }).join('');
+    simQ.textContent = r.q;
+    simFb.className = 'sim-fb';
+    simOpts.innerHTML = '';
+    r.opts.forEach(function(o, i){
+      var b = document.createElement('button');
+      b.className = 'sim-opt';
+      b.type = 'button';
+      b.innerHTML = '<span class="lt">' + (i===0?'A':'B') + '</span><span>' + o.t + '</span>';
+      b.addEventListener('click', function(){ pickSim(o, b); });
+      simOpts.appendChild(b);
+    });
+  }
+
+  function clearSimBtn(){
+    Array.prototype.forEach.call(simFb.querySelectorAll('.btn'), function(b){ b.remove(); });
+  }
+
+  function pickSim(o, btnEl){
+    if (simLocked) return;
+    simLocked = true;
+    clearSimBtn();
+    if (o.ok) simScore++;
+    simFb.className = 'sim-fb on ' + (o.ok ? 'good' : 'bad');
+    simFbT.textContent = o.ok ? '做得对' : '这里容易上当';
+    simFbB.innerHTML = o.fb;
+
+    var btn = document.createElement('button');
+    btn.className = 'btn ' + (o.ok ? 'btn-green' : 'btn-red');
+    btn.style.marginTop = '.8rem';
+    btn.textContent = (simIdx === rounds.length - 1) ? '看看演练结果' : '继续下一关';
+    btn.addEventListener('click', function(){
+      if (simIdx === rounds.length - 1) {
+        showSimEnd();
+      } else {
+        simIdx++;
+        renderSim();
+        document.getElementById('sim').scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    });
+    simFb.appendChild(btn);
+    Array.prototype.forEach.call(simOpts.children, function(c){
+      c.disabled = true;
+      if (c === btnEl) { c.style.opacity = '1'; c.classList.add(o.ok ? 'pick-good' : 'pick-bad'); }
+      else { c.style.opacity = '.5'; }
+    });
+  }
+
+  function showSimEnd(){
+    clearSimBtn();
+    var txt = simScore === 3
+      ? ['三关全对，您已经是家里的“反诈把关人”了。',
+         '记住这三条：挂断回拨、找人核实、绝不瞒着家人。遇到拿不准的，先打 96110。']
+      : simScore === 2
+      ? ['过了两关，不错。',
+         '再复习一遍：只要对方开始催钱、让您保密，就立刻停手，去找家人或民警。']
+      : ['这一关有点险，别灰心。',
+         '把口诀再念一遍：要钱先挂断，回拨问暗号。真的出事，孩子也希望您先核实。'];
+    simStep.textContent = '演练结束 · 答对 ' + simScore + ' / 3';
+    simQ.textContent = txt[0];
+    simOpts.innerHTML = '';
+    simFb.className = 'sim-fb on good';
+    simFbT.textContent = '给您的建议';
+    simFbB.innerHTML = txt[1];
+
+    var again = document.createElement('button');
+    again.className = 'btn btn-primary';
+    again.style.marginTop = '.8rem';
+    again.textContent = '再演练一遍';
+    again.addEventListener('click', function(){
+      simIdx = 0; simScore = 0; renderSim();
+      document.getElementById('sim').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+    simFb.appendChild(again);
+  }
+  renderSim();
+
+  /* ---------- 暗号生成 ---------- */
+  var codePool = [
+    '咱家第一只猫／狗叫什么名字？',
+    '上次全家一起吃饭，点的那道菜是什么？',
+    '我小时候住在哪条街、几号院？',
+    '咱家老房子的门牌号是多少？',
+    '你上小学时，班主任姓什么？',
+    '家里那台老自行车是什么颜色？',
+    '我们俩第一次见面是在哪儿？',
+    '过年时家里必做的那道菜是什么？'
+  ];
+  var codeBox = document.getElementById('codeBox');
+  function shuffle(a){ return a.slice().sort(function(){ return Math.random() - 0.5; }); }
+  function renderCode(){
+    var pick = shuffle(codePool).slice(0,3);
+    codeBox.innerHTML = pick.map(function(q, i){
+      return '<div style="border:3px dashed var(--line);border-radius:12px;padding:.6em .8em;font-size:.95rem;font-weight:700;">' +
+             '<span style="color:var(--red);font-weight:900;">问题' + (i+1) + '：</span>' + q +
+             '<div style="font-size:.82rem;color:var(--ink2);font-weight:600;margin-top:.2em;">答案：____________________</div></div>';
+    }).join('');
+  }
+  renderCode();
+  document.getElementById('codeBtn').addEventListener('click', renderCode);
+
+  /* ---------- 自测 ---------- */
+  var quizData = [
+    {
+      q:'视频里的“孙子”哭着说出事了，要 8 万元。您第一件事该做什么？',
+      opts:[
+        { t:'马上转账，救人要紧', ok:false, why:'骗子就是利用您的着急。真出了事，孩子也希望您先冷静核实。' },
+        { t:'先挂断，用自己手机里存的号码打回去', ok:true, why:'这是最有效的一招：AI 能伪造来电，拦不住您主动拨出去的电话。' }
+      ]
+    },
+    {
+      q:'让对方在脸前挥手、按一下鼻子，主要是为了看什么？',
+      opts:[
+        { t:'看他有没有礼貌', ok:false, why:'这不是礼貌问题，是技术问题。' },
+        { t:'看脸会不会抖动、变形，AI 换脸容易在这里露馅', ok:true, why:'遮挡和快速动作时，换脸视频常出现模糊、五官扭曲，甚至“面具脱落”。' }
+      ]
+    },
+    {
+      q:'问对方“上次一起吃饭点的什么菜”，为什么管用？',
+      opts:[
+        { t:'因为 AI 能仿脸仿声，但读不到你们的共同记忆', ok:true, why:'答不上来、答非所问，或者借口信号不好挂断，就是红灯。' },
+        { t:'因为这个问题很难，一般人答不出', ok:false, why:'对自家人来说一点不难。关键是“只有你们知道”。' }
+      ]
+    },
+    {
+      q:'陌生人让您“别告诉子女、赶紧转”，说明什么？',
+      opts:[
+        { t:'事情真的很紧急', ok:false, why:'真要救命，医院和警察不会让您瞒着家人。' },
+        { t:'十有八九是骗局', ok:true, why:'“保密”是骗子的标准话术，目的就是切断您和家人的联系。' }
+      ]
+    },
+    {
+      q:'网上晒娃、发全家福、发语音条，有什么风险？',
+      opts:[
+        { t:'没什么风险，都是自家人看', ok:false, why:'公开可见的照片和声音，可能被采集去做换脸、拟声。' },
+        { t:'清晰正脸照和语音可能被拿去合成，最好少发、分组发', ok:true, why:'生物信息要“上锁”：不随意发布清晰正脸、语音、视频。' }
+      ]
+    },
+    {
+      q:'万一已经被骗了，该怎么办？',
+      opts:[
+        { t:'觉得丢人，先不声张，自己想办法', ok:false, why:'越晚报案，钱越难追回，还可能有更多人上当。' },
+        { t:'立刻保存通话、聊天、转账记录，拨 96110 或 110', ok:true, why:'保留证据、马上报警，是唯一正确的做法。丢人的是骗子，不是您。' }
+      ]
+    }
+  ];
+
+  var quizEl = document.getElementById('quiz');
+  var answered = 0, correct = 0;
+  var scoreBox = document.getElementById('scoreBox');
+  var scoreText = document.getElementById('scoreText');
+  var scoreTip = document.getElementById('scoreTip');
+
+  function buildQuiz(){
+    answered = 0; correct = 0;
+    scoreBox.classList.remove('on');
+    quizEl.innerHTML = '';
+    quizData.forEach(function(item, qi){
+      var box = document.createElement('div');
+      box.className = 'q';
+      var h = document.createElement('div');
+      h.className = 'qh';
+      h.innerHTML = '<span class="qn">' + (qi+1) + '</span><span>' + item.q + '</span>';
+      box.appendChild(h);
+
+      var opts = document.createElement('div');
+      opts.className = 'opts';
+
+      item.opts.forEach(function(o, oi){
+        var b = document.createElement('button');
+        b.className = 'opt';
+        b.type = 'button';
+        b.innerHTML = '<span class="row"><span class="lt">' + (oi===0?'A':'B') + '</span><span>' + o.t + '</span></span><span class="mark"></span>';
+        b.addEventListener('click', function(){
+          if (box.dataset.done) return;
+          box.dataset.done = '1';
+          if (o.ok) correct++;
+          answered++;
+
+          Array.prototype.forEach.call(opts.children, function(c, ci){
+            c.disabled = true;
+            if (item.opts[ci].ok) {
+              c.classList.add('right');
+              c.querySelector('.mark').textContent = '正确';
+            }
+            if (ci === oi && !o.ok) {
+              c.classList.add('wrong');
+              c.querySelector('.mark').textContent = '选错了';
+            }
+          });
+
+          var why = document.createElement('div');
+          why.className = 'why on';
+          var rightIdx = 0;
+          item.opts.forEach(function(x, xi){ if (x.ok) rightIdx = xi; });
+          var rightLetter = (rightIdx === 0 ? 'A' : 'B');
+          why.innerHTML = '<b>' + (o.ok ? '答对了。' : ('答错了，正确答案是 ' + rightLetter + '。')) + '</b>' + o.why;
+          box.appendChild(why);
+
+          if (answered === quizData.length) showScore();
+        });
+        opts.appendChild(b);
+      });
+
+      box.appendChild(opts);
+      quizEl.appendChild(box);
+    });
+  }
+
+  function showScore(){
+    var pct = Math.round(correct / quizData.length * 100);
+    var title, tip;
+    if (correct === quizData.length) {
+      title = '满分！' + correct + ' / ' + quizData.length + ' 全部答对';
+      tip = '您已经是家里最靠得住的“反诈把关人”。把这页转给老姐妹、老邻居，一起少上当。';
+    } else if (correct >= 4) {
+      title = '答对 ' + correct + ' / ' + quizData.length + ' 题，很不错';
+      tip = '大方向都对了。再回去看看答错的那几题，尤其是“先挂断、回拨核实”这一条。';
+    } else {
+      title = '答对 ' + correct + ' / ' + quizData.length + ' 题，还要再看看';
+      tip = '别急，把第 2 节“四招”和第 7 节口诀再看一遍，然后再做一次，一定会更好。';
+    }
+    scoreText.textContent = title;
+    scoreTip.textContent = tip;
+    scoreBox.classList.add('on');
+    if (pct >= 0) scoreBox.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  document.getElementById('quizReset').addEventListener('click', function(){
+    buildQuiz();
+    document.getElementById('s6').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  buildQuiz();
+
+  /* ---------- 清单 ---------- */
+  var checks = [
+    '把子女、社区民警的电话存进手机通讯录（不只记在纸上）',
+    '和家人约定一个“暗号问题”，并教会家里老人',
+    '把 96110 存进通讯录，打开“国家反诈中心”App 的来电预警',
+    '关闭支付工具的“小额免密支付”，大额转账设为延时到账',
+    '不在群里、朋友圈发孩子的清晰正脸照和长语音',
+    '陌生链接不点，来路不明的 App 不装',
+    '手机里留着社区民警、银行网点的电话',
+    '遇到“要钱、要验证码、要共享屏幕”，先停 3 分钟'
+  ];
+  var ckEl = document.getElementById('checklist');
+  var ckNum = document.getElementById('ckNum');
+  var ckBar = document.getElementById('ckBar');
+  var ckState = [];
+  try { ckState = JSON.parse(localStorage.getItem('aifz-ck') || '[]'); } catch(e){ ckState = []; }
+  if (!Array.isArray(ckState)) ckState = [];
+
+  function saveCk(){ try { localStorage.setItem('aifz-ck', JSON.stringify(ckState)); } catch(e){} }
+  function paintCk(){
+    var n = ckState.filter(Boolean).length;
+    ckNum.textContent = String(n);
+    ckBar.style.width = (n / checks.length * 100) + '%';
+  }
+
+  checks.forEach(function(text, i){
+    var lab = document.createElement('label');
+    lab.className = 'check';
+    var inp = document.createElement('input');
+    inp.type = 'checkbox';
+    inp.checked = !!ckState[i];
+    inp.addEventListener('change', function(){
+      ckState[i] = inp.checked;
+      saveCk();
+      paintCk();
+    });
+    var sp = document.createElement('span');
+    sp.textContent = text;
+    lab.appendChild(inp);
+    lab.appendChild(sp);
+    ckEl.appendChild(lab);
+  });
+  paintCk();
+
+  document.getElementById('ckReset').addEventListener('click', function(){
+    ckState = [];
+    saveCk();
+    Array.prototype.forEach.call(ckEl.querySelectorAll('input'), function(i){ i.checked = false; });
+    paintCk();
+  });
+
+  /* ---------- 视频：记住播放位置不需要，简单处理加载失败 ---------- */
+  var video = document.getElementById('demoVideo');
+  video.addEventListener('error', function(){
+    var p = document.createElement('p');
+    p.style.color = '#fff';
+    p.style.padding = '1rem';
+    p.style.fontSize = '.9rem';
+    p.textContent = '视频加载失败，请确认同目录下的 mp4 文件（395089e85bd166cf24246e9ddceb637d.mp4）存在。';
+    video.parentNode.appendChild(p);
+  });
+
+})();
+</script>
+</body>
+</html>
